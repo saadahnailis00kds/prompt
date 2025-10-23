@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mengurutkan Kata Bahasa Inggris</title>
+<style>
+  body {
+    background-color: #006400; /* hijau tua */
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+    padding: 30px;
+  }
+
+  .container {
+    background-color: #90EE90; /* hijau muda */
+    border-radius: 15px;
+    padding: 20px;
+    display: inline-block;
+    min-width: 350px;
+  }
+
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 15px;
+  }
+
+  .word {
+    background-color: white;
+    color: black;
+    margin: 5px;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: grab;
+    font-weight: bold;
+  }
+
+  #textarea {
+    background-color: white;
+    color: black;
+    min-height: 50px;
+    width: 90%;
+    border: 2px solid #333;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .button {
+    background-color: #228B22;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+    font-weight: bold;
+  }
+
+  .button:hover {
+    background-color: #2e8b57;
+  }
+
+  #feedback {
+    margin-top: 15px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h2>Susunlah Kata Bahasa Inggris Berikut!</h2>
+
+<div class="container">
+  <div id="wordBank" class="word-bank"></div>
+  <div id="textarea" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+
+  <div>
+    <button class="button" onclick="checkAnswer()">HASIL</button>
+    <button class="button" onclick="resetGame()">RESET</button>
+  </div>
+
+  <div id="feedback"></div>
+</div>
+
+<script>
+  const correctOrder = ["I", "am", "going", "to", "the", "school"];
+  let words = [...correctOrder];
+
+  // fungsi untuk mengacak urutan kata
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  // tampilkan kata acak
+  function displayWords() {
+    const wordBank = document.getElementById("wordBank");
+    wordBank.innerHTML = "";
+    shuffle(words);
+    words.forEach((word, index) => {
+      const span = document.createElement("div");
+      span.className = "word";
+      span.draggable = true;
+      span.id = "word" + index;
+      span.textContent = word;
+      span.ondragstart = drag;
+      wordBank.appendChild(span);
+    });
+  }
+
+  // fungsi drag dan drop
+  function allowDrop(event) {
+    event.preventDefault();
+  }
+
+  function drag(event) {
+    event.dataTransfer.setData("text", event.target.id);
+  }
+
+  function drop(event) {
+    event.preventDefault();
+    const data = event.dataTransfer.getData("text");
+    const draggedWord = document.getElementById(data);
+    if (draggedWord) {
+      event.target.appendChild(draggedWord);
+      draggedWord.draggable = false;
+    }
+  }
+
+  // fungsi untuk memeriksa jawaban
+  function checkAnswer() {
+    const textarea = document.getElementById("textarea");
+    const chosenWords = Array.from(textarea.children).map(w => w.textContent);
+    const feedback = document.getElementById("feedback");
+
+    if (JSON.stringify(chosenWords) === JSON.stringify(correctOrder)) {
+      feedback.textContent = "Hebat, Jawaban Anda Benar!";
+      feedback.style.color = "blue";
+    } else {
+      feedback.textContent = "Maaf. Jawaban Anda Salah, Ulangi lagi!";
+      feedback.style.color = "red";
+    }
+  }
+
+  // fungsi reset permainan
+  function resetGame() {
+    const textarea = document.getElementById("textarea");
+    textarea.innerHTML = "";
+    document.getElementById("feedback").textContent = "";
+    words = [...correctOrder];
+    displayWords();
+  }
+
+  // jalankan pertama kali
+  displayWords();
+</script>
+
+</body>
+</html>
